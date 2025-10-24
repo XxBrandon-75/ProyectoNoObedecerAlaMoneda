@@ -1,7 +1,7 @@
 <?php
 // /controllers/VoluntarioController.php
 
-require_once __DIR__ . '/../models/Voluntario.php';
+require_once __DIR__ . '/../models/voluntario.php';
 
 class VoluntarioController
 {

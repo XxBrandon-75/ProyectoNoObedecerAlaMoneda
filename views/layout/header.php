@@ -7,7 +7,15 @@ if (!isset($styles)) {
       $styles = [];
 }
 
-$base_url = '/ProyectoSGV/';
+// Detectar la ruta base automáticamente (compatible con Azure y proxies)
+$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+      || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')
+      || (!empty($_SERVER['HTTP_X_FORWARDED_SSL']) && $_SERVER['HTTP_X_FORWARDED_SSL'] === 'on');
+
+$protocol = $isHttps ? "https://" : "http://";
+$host = $_SERVER['HTTP_HOST'];
+$script = dirname($_SERVER['SCRIPT_NAME']);
+$base_url = $protocol . $host . ($script != '/' ? $script : '') . '/';
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -45,15 +53,19 @@ $base_url = '/ProyectoSGV/';
                      
             </nav>
 
-                <div class="menu-icons">
-                        <a href="<?php echo $base_url; ?>index.php?controller=home&action=notificaciones">
+            <div class="menu-icons">
+                  <a href="<?php echo $base_url; ?>index.php?controller=home&action=notificaciones">
                         <div id="notify" class="fa-solid fa-bell" style="color: #ffffff;"></div>
                   </a>
-                        <div id="menu-bar" class="fa-solid fa-bars"></div>
-                        <a href="<?php echo $base_url; ?>index.php?controller=home&action=perfil">
+                  <div id="menu-bar" class="fa-solid fa-bars"></div>
+                  <a href="<?php echo $base_url; ?>index.php?controller=home&action=perfil">
                         <div id="user" class="fa-solid fa-user" style="color: #ffffff;"></div>
                   </a>
-                      </div>
-              </header>
+                  <a href="<?php echo $base_url; ?>logout.php" title="Cerrar sesión">
+                        <div id="logout" class="fa-solid fa-right-from-bracket" style="color: #ffffff;"></div>
+                  </a>
+            </div>
+             
+      </header>
 
         <main class="contenido-pagina">

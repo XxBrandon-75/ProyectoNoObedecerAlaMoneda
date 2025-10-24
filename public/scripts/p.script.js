@@ -1,150 +1,240 @@
+// Script del perfil de usuario
 document.addEventListener("DOMContentLoaded", () => {
-document.addEventListener("DOMContentLoaded", () => {
-  const perfilContenido = document.getElementById("perfil-contenido");
-  const rolUsuario = "coordinador"; // Cambia a "coordinador" o "voluntario" para probar
+  // Navegación entre secciones (solo si existen elementos con data-section)
+  const menuItems = document.querySelectorAll(".perfil-menu li[data-section]");
+  if (menuItems.length > 0) {
+    menuItems.forEach((item) => {
+      item.addEventListener("click", function () {
+        // Remover clase activa
+        document
+          .querySelectorAll(".perfil-menu li")
+          .forEach((li) => li.classList.remove("activo"));
+        document
+          .querySelectorAll(".seccion-contenido")
+          .forEach((sec) => sec.classList.remove("activa"));
 
-  const usuario = {
-    nombre: "Alejandro Morales",
-    apellidos: "Gómez López",
-    status: "Activo",
-    matricula: "ADM-001",
-    edad: 32,
-    nacimiento: "1993-09-22",
-    nacionalidad: "Mexicana",
-    curp: "MGLA930922HDFPMN08",
-    domicilio: "Av. Universidad #45, CDMX",
-    sangre: "A+",
-    especialidad: "Gestión de Voluntariados",
-  };
-
-  const coordinadores = [
-    { nombre: "Carlos Herrera", zona: "Norte", voluntarios: ["Lucía Ramírez", "Juan Pérez"] },
-    { nombre: "Andrea Soto", zona: "Sur", voluntarios: ["David Torres", "Ana López"] }
-  ];
-
-  renderPerfil();
-
-  document.querySelectorAll(".perfil-menu li").forEach(li => {
-    li.addEventListener("click", () => {
-      document.querySelectorAll(".perfil-menu li").forEach(e => e.classList.remove("activo"));
-      li.classList.add("activo");
-      const section = li.dataset.section;
-
-      if (section === "perfil") renderPerfil();
-      if (section === "solicitudes") renderSolicitudes();
-      if (section === "cargo") renderCargo();
-      if (section === "coordinadores") renderCoordinadores();
+        // Agregar clase activa
+        this.classList.add("activo");
+        const seccion = this.getAttribute("data-section");
+        const seccionElement = document.getElementById(`seccion-${seccion}`);
+        if (seccionElement) {
+          seccionElement.classList.add("activa");
+        }
+      });
     });
-  });
-
-  function renderPerfil() {
-    perfilContenido.innerHTML = `
-      <h2 style="color:var(--color);margin-bottom:1rem;">Mi perfil</h2>
-      <form class="perfil-formulario">
-        <div><label>Nombre</label><input value="${usuario.nombre}" readonly></div>
-        <div><label>Apellidos</label><input value="${usuario.apellidos}" readonly></div>
-        <div><label>Status</label><input value="${usuario.status}" readonly></div>
-        <div><label>Identificación</label><input value="${usuario.matricula}" readonly></div>
-        <div><label>Edad</label><input value="${usuario.edad}" readonly></div>
-        <div><label>Fecha de nacimiento</label><input value="${usuario.nacimiento}" readonly></div>
-        <div><label>Nacionalidad</label><input value="${usuario.nacionalidad}" readonly></div>
-        <div><label>CURP</label><input value="${usuario.curp}" readonly></div>
-        <div><label>Domicilio</label><input value="${usuario.domicilio}" readonly></div>
-        <div><label>Tipo de sangre</label><input value="${usuario.sangre}" readonly></div>
-        <div><label>Especialidad</label><input value="${usuario.especialidad}" readonly></div>
-      </form>
-      <button id="btn-editar" class="btn-editar">Editar perfil</button>
-    `;
-
-    document.getElementById("btn-editar").addEventListener("click", abrirModal);
   }
 
-  function renderSolicitudes() {
-    perfilContenido.innerHTML = `
-      <div class="solicitudes-lista">
-        <h2>Mis solicitudes</h2>
-        <ul>
-          <li>Trámite de acreditación - En proceso</li>
-          <li>Especialidad en Apoyo Médico - Aprobado</li>
-        </ul>
-      </div>
-    `;
+  // Cerrar modal de edición al hacer clic fuera
+  const modalEditar = document.getElementById("modal-editar");
+  if (modalEditar) {
+    modalEditar.addEventListener("click", function (event) {
+      if (event.target === modalEditar) {
+        cerrarModal();
+      }
+    });
+  }
+});
+
+// Función para editar sección
+function editarSeccion(seccion) {
+  const modal = document.getElementById("modal-editar");
+  const camposContainer = document.getElementById("campos-editar");
+  const modalTitulo = document.getElementById("modal-titulo");
+
+  let campos = [];
+  let titulo = "";
+
+  switch (seccion) {
+    case "contacto":
+      titulo = "Editar Información de Contacto";
+      campos = [
+        {
+          nombre: "TelefonoCelular",
+          label: "Teléfono celular",
+          tipo: "tel",
+          editable: true,
+        },
+        {
+          nombre: "TelefonoParticular",
+          label: "Teléfono particular",
+          tipo: "tel",
+          editable: true,
+        },
+        {
+          nombre: "TelefonoTrabajo",
+          label: "Teléfono de trabajo",
+          tipo: "tel",
+          editable: true,
+        },
+      ];
+      break;
+
+    case "direccion":
+      titulo = "Editar Dirección";
+      campos = [
+        { nombre: "Calle", label: "Calle", tipo: "text", editable: true },
+        {
+          nombre: "NumeroExterior",
+          label: "Número exterior",
+          tipo: "text",
+          editable: true,
+        },
+        { nombre: "Colonia", label: "Colonia", tipo: "text", editable: true },
+        {
+          nombre: "CodigoPostal",
+          label: "Código postal",
+          tipo: "text",
+          editable: true,
+          maxlength: 5,
+        },
+      ];
+      break;
+
+    case "profesional":
+      titulo = "Editar Información Profesional";
+      campos = [
+        {
+          nombre: "OcupacionActual",
+          label: "Ocupación actual",
+          tipo: "text",
+          editable: true,
+        },
+        {
+          nombre: "EmpresaLabora",
+          label: "Empresa donde labora",
+          tipo: "text",
+          editable: true,
+        },
+      ];
+      break;
+
+    case "medica":
+      titulo = "Editar Información Médica";
+      campos = [
+        {
+          nombre: "Enfermedades",
+          label: "Enfermedades",
+          tipo: "textarea",
+          editable: true,
+        },
+        {
+          nombre: "Alergias",
+          label: "Alergias",
+          tipo: "textarea",
+          editable: true,
+        },
+      ];
+      break;
+
+    case "personal":
+      titulo = "Editar Información Personal";
+      campos = [
+        {
+          nombre: "Nombres",
+          label: "Nombre(s)",
+          tipo: "text",
+          editable: esAdmin,
+        },
+        {
+          nombre: "ApellidoPaterno",
+          label: "Apellido paterno",
+          tipo: "text",
+          editable: esAdmin,
+        },
+        {
+          nombre: "ApellidoMaterno",
+          label: "Apellido materno",
+          tipo: "text",
+          editable: esAdmin,
+        },
+      ];
+      break;
   }
 
-  function renderCargo() {
-    perfilContenido.innerHTML = `
-    <div class="cargo-lista">
-      <h2>Voluntariado a mi cargo</h2>
-      <input type="text" id="buscar-voluntario" placeholder="Buscar voluntario..." class="input-busqueda"/>
-      <ul id="lista-voluntarios">
-        <li>Lucía Ramírez - Apoyo Comunitario</li>
-        <li>Juan Pérez - Primeros Auxilios</li>
-        <li>Roberto Díaz - Logística</li>
-        <li>Daniela Soto - Atención Médica</li>
-      </ul>
-    </div>
-    `;
+  // Generar HTML de los campos
+  modalTitulo.textContent = titulo;
+  camposContainer.innerHTML = "";
 
-      const input = document.getElementById("buscar-voluntario");
-  input.addEventListener("input", () => {
-    const filtro = input.value.toLowerCase();
-    document.querySelectorAll("#lista-voluntarios li").forEach(li => {
-      li.style.display = li.textContent.toLowerCase().includes(filtro) ? "block" : "none";
-    });
+  campos.forEach((campo) => {
+    const valorActual = datosUsuario[campo.nombre] || "";
+
+    const div = document.createElement("div");
+    div.className = "form-group";
+
+    const label = document.createElement("label");
+    label.textContent = campo.label;
+    label.setAttribute("for", `edit-${campo.nombre}`);
+
+    let input;
+    if (campo.tipo === "textarea") {
+      input = document.createElement("textarea");
+      input.rows = 3;
+    } else {
+      input = document.createElement("input");
+      input.type = campo.tipo;
+    }
+
+    input.id = `edit-${campo.nombre}`;
+    input.name = campo.nombre;
+    input.value = valorActual;
+
+    if (campo.maxlength) {
+      input.maxLength = campo.maxlength;
+    }
+
+    if (!campo.editable) {
+      input.disabled = true;
+      input.title = "Solo administradores pueden editar este campo";
+      div.classList.add("campo-bloqueado");
+    }
+
+    div.appendChild(label);
+    div.appendChild(input);
+    camposContainer.appendChild(div);
   });
 
+  modal.style.display = "flex";
 }
 
-  function renderCoordinadores() {
-  perfilContenido.innerHTML = `
-    <div class="coordinadores-lista">
-      <h2>Coordinadores</h2>
-      <input type="text" id="buscar-coordinador" placeholder="Buscar coordinador..." class="input-busqueda"/>
-      <div id="lista-coordinadores">
-        ${coordinadores.map(c => `
-          <div class="coordinador-card">
-            <h3>${c.nombre} (${c.zona})</h3>
-            <ul>${c.voluntarios.map(v => `<li>${v}</li>`).join('')}</ul>
-          </div>
-        `).join('')}
-      </div>
-    </div>
-    `;
-        const input = document.getElementById("buscar-coordinador");
-  input.addEventListener("input", () => {
-    const filtro = input.value.toLowerCase();
-    document.querySelectorAll(".coordinador-card").forEach(card => {
-      card.style.display = card.textContent.toLowerCase().includes(filtro) ? "block" : "none";
+// Función para cerrar modal
+function cerrarModal() {
+  document.getElementById("modal-editar").style.display = "none";
+}
+
+// Función para guardar cambios
+function guardarCambios(event) {
+  event.preventDefault();
+
+  const formData = new FormData(event.target);
+
+  fetch("/controllers/perfilController.php?action=actualizarDatos", {
+    method: "POST",
+    body: formData,
+  })
+    .then((response) => {
+      // Primero verificamos si la respuesta es JSON válida
+      const contentType = response.headers.get("content-type");
+      if (!contentType || !contentType.includes("application/json")) {
+        // Si no es JSON, obtenemos el texto para ver el error
+        return response.text().then((text) => {
+          console.error("Respuesta no es JSON:", text);
+          throw new Error(
+            "El servidor devolvió HTML en lugar de JSON. Revisa la consola para ver el error."
+          );
+        });
+      }
+      return response.json();
+    })
+    .then((data) => {
+      if (data.success) {
+        alert("Datos actualizados correctamente");
+        location.reload(); // Recargar para mostrar cambios
+      } else {
+        alert("Error: " + data.message);
+      }
+    })
+    .catch((error) => {
+      console.error("Error:", error);
+      alert("Error al actualizar datos: " + error.message);
     });
-  });
-  }
-
- 
-  const modal = document.getElementById("modal-editar");
-  const cerrarModal = document.getElementById("cerrar-modal");
-  const formEditar = document.getElementById("form-editar");
-
-  function abrirModal() {
-    modal.style.display = "flex";
-    document.getElementById("edit-nombre").value = usuario.nombre;
-    document.getElementById("edit-apellidos").value = usuario.apellidos;
-    document.getElementById("edit-domicilio").value = usuario.domicilio;
-    document.getElementById("edit-sangre").value = usuario.sangre;
-  }
-
-  cerrarModal.addEventListener("click", () => modal.style.display = "none");
-  modal.addEventListener("click", e => {
-    if (e.target === modal) modal.style.display = "none";
-  });
-
-  formEditar.addEventListener("submit", (e) => {
-    e.preventDefault();
-    usuario.nombre = document.getElementById("edit-nombre").value;
-    usuario.apellidos = document.getElementById("edit-apellidos").value;
-    usuario.domicilio = document.getElementById("edit-domicilio").value;
-    usuario.sangre = document.getElementById("edit-sangre").value;
-    modal.style.display = "none";
-    renderPerfil();
-  });
-});
-});
+}

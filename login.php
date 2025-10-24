@@ -1,5 +1,11 @@
 <?php
 session_start();
+
+require_once 'controllers/authController.php';
+
+// Si ya está autenticado, redirigir al dashboard
+preventAuthAccess();
+
 require_once 'models/voluntario.php';
 require_once 'config/database.php';
 require_once 'controllers/voluntariocontroller.php';
@@ -18,7 +24,7 @@ unset($_SESSION['registerSuccess']);
 unset($_SESSION['showRegisterForm']);
 // NO limpiar form_data aquí, se limpiará con JavaScript
 
-// Procesar login
+// el login
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'login') {
     $email = $_POST['email'] ?? '';
     $password = $_POST['password'] ?? '';
@@ -28,6 +34,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
     if ($resultado['success']) {
         $_SESSION['user'] = $resultado['user'];
+
+        // Regenerar ID de sesión por seguridad
+        session_regenerate_id(true);
+
         header('Location: index.php');
         exit;
     } else {
@@ -38,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     }
 }
 
-// Procesar registro
+// el registro
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'register') {
     // Guardar datos del formulario en sesión
     $_SESSION['form_data'] = $_POST;

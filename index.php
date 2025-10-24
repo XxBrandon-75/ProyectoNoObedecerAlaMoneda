@@ -1,7 +1,15 @@
 <?php
+session_start(); // IMPORTANTE: Iniciar la sesión antes de verificar autenticación
+
+require_once 'controllers/authController.php';
 
 $controller = isset($_GET['controller']) ? $_GET['controller'] : 'home';
 $action = isset($_GET['action']) ? $_GET['action'] : 'index';
+
+// Permitir logout sin autenticación
+if (!($controller === 'auth' && $action === 'logout')) {
+    requireAuth(); // No quitar, sirve para q no se pueda acceder a ningun lado mas sin antes haber iniciado sesion
+}
 
 
 $controllerName = ucfirst($controller) . 'Controller';
@@ -38,4 +46,3 @@ if (!method_exists($controllerObj, $action)) {
 
 
 $controllerObj->$action();
-?>
